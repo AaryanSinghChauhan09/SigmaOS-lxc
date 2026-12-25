@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-lxc"
+tier = 2
+stability = "scaffold"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "SigmaOS unprivileged system container manager & rootfs lifecycle controller"
+upstream = []
+
+[contract]
+provides = ["lxc","lxc-create" "lxc-start","lxc-stop" "unprivileged-containers"]
+depends_on = ["SigmaOS-bubblewrap","SigmaOS-cgroups"]
+
+[maturity]
+status = "Scaffold"
+test_evidence = "Compiles and passes AAA unit tests"
+next_milestone = "Hardware and runtime integration"
