@@ -1,17 +1,17 @@
 [component]
 name = "SigmaOS-lxc"
 tier = 2
-stability = "scaffold"
+stability = "beta"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "SigmaOS unprivileged system container manager & rootfs lifecycle controller"
 upstream = []
 
 [contract]
-provides = ["lxc","lxc-create" "lxc-start","lxc-stop" "unprivileged-containers"]
-depends_on = ["SigmaOS-bubblewrap","SigmaOS-cgroups"]
+provides = ["lxc", "lxc-create", "lxc-start", "lxc-stop", "unprivileged-containers"]
+depends_on = ["SigmaOS-bubblewrap", "SigmaOS-cgroups"]
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Implemented"
+test_evidence = "cargo test --offline (4 AAA integration tests: create/start/stop/list lifecycle, floating-suite & traversal rejection, unprivileged idmap enforcement, missing container guard)"
+next_milestone = "Wire userns-exec and veth bridge setup into SigmaOS-pve-manager pct backend"
