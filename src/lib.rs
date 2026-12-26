@@ -202,6 +202,37 @@ pub fn create_container(
     Ok(cfg)
 }
 
+/// Build `lxc-usernsexec` argv for running `cmd` inside an unprivileged
+/// container's UID/GID namespace mapping.
+pub fn userns_exec_argv(cfg: &LxcConfig, cmd: &[String]) -> Result<Vec<String>, LxcError> {
+    validate_container_name(&cfg.name)?;
+    if cmd.is_empty() {
+        return Err(LxcError::Validation(
+            "userns-exec requires a command".into(),
+        ));
+    }
+    let parse_map = |raw: &str, kind: &str| -> Result<String, LxcError> {
+        let parts: Vec<&str> = raw.split_whitespace().collect();
+        if parts.len() != 4 || parts[0] != kind {
+            return Err(LxcError::Validation(format!("invalid idmap '{raw}'")));
+        }
+        Ok(format!(
+            "{}:{}:{}:{}",
+            parts[0], parts[1], parts[2], parts[3]
+        ))
+    };
+    let mut argv = vec![
+        "lxc-usernsexec".to_string(),
+        "-m".to_string(),
+        parse_map(&cfg.uid_map, "u")?,
+        "-m".to_string(),
+        parse_map(&cfg.gid_map, "g")?,
+        "--".to_string(),
+    ];
+    argv.extend(cmd.iter().cloned());
+    Ok(argv)
+}
+
 /// Transition container state (`start` -> `RUNNING`, `stop` -> `STOPPED`).
 pub fn set_container_state(
     state_dir: &Path,

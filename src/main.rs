@@ -8,7 +8,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use sigmaos_lxc_lib::{
-    create_container, list_containers, set_container_state, ContainerState, LxcError,
+    create_container, list_containers, set_container_state, userns_exec_argv, ContainerState,
+    LxcConfig, LxcError,
 };
 
 fn print_usage() {
@@ -22,8 +23,9 @@ fn print_usage() {
          \tcreate <name> [--suite <trixie>] [--memory <512M>]\n\
          \tstart <name>\n\
          \tstop <name>\n\
+         \tuserns-exec <name> -- <cmd...>\n\
          \tlist\n\
-         \t--help"
+         \t--help | --version"
     );
 }
 
@@ -63,6 +65,13 @@ fn run(args: &[String]) -> Result<String, LxcError> {
             "-h" | "--help" => {
                 print_usage();
                 return Ok(String::new());
+            }
+            "-V" | "--version" => {
+                return Ok(format!("sigmaos-lxc {}", env!("CARGO_PKG_VERSION")));
+            }
+            "--" => {
+                pos.extend_from_slice(&args[i + 1..]);
+                break;
             }
             _ => pos.push(args[i].clone()),
         }
@@ -119,6 +128,35 @@ fn run(args: &[String]) -> Result<String, LxcError> {
                 ))
             } else {
                 Ok(format!("{name}: {} (dry_run={dry_run})", st.as_str()))
+            }
+        }
+        "userns-exec" => {
+            let name = rest
+                .first()
+                .ok_or_else(|| LxcError::Validation("userns-exec requires <name>".into()))?;
+            let cmd = &rest[1..];
+            let cfg = LxcConfig {
+                name: name.clone(),
+                suite: "trixie".into(),
+                rootfs_path: state_dir.join(name).join("rootfs").display().to_string(),
+                uid_map: "u 0 100000 65536".into(),
+                gid_map: "g 0 100000 65536".into(),
+                net_link: "sigmaosbr0".into(),
+                memory_max: "512M".into(),
+            };
+            let argv = userns_exec_argv(&cfg, cmd)?;
+            if json_mode {
+                let items: Vec<String> = argv
+                    .iter()
+                    .map(|a| format!("\"{}\"", json_escape(a)))
+                    .collect();
+                Ok(format!(
+                    "{{\"status\":\"ok\",\"dry_run\":{},\"argv\":[{}]}}",
+                    dry_run,
+                    items.join(",")
+                ))
+            } else {
+                Ok(argv.join(" "))
             }
         }
         "list" => {
