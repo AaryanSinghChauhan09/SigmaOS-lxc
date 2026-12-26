@@ -80,3 +80,35 @@ fn start_unknown_container_returns_not_found() {
     // Assert
     assert_eq!(err, LxcError::NotFound("ghost".into()));
 }
+
+#[test]
+fn userns_exec_builds_unprivileged_mapping_argv() {
+    // Arrange
+    let cfg = LxcConfig {
+        name: "sigma-box".into(),
+        suite: "trixie".into(),
+        rootfs_path: "/var/lib/sigmaos-lxc/sigma-box/rootfs".into(),
+        uid_map: "u 0 100000 65536".into(),
+        gid_map: "g 0 100000 65536".into(),
+        net_link: "sigmaosbr0".into(),
+        memory_max: "512M".into(),
+    };
+
+    // Act
+    let argv =
+        sigmaos_lxc_lib::userns_exec_argv(&cfg, &["id".into()]).expect("userns_exec_argv succeeds");
+
+    // Assert
+    assert_eq!(
+        argv,
+        vec![
+            "lxc-usernsexec",
+            "-m",
+            "u:0:100000:65536",
+            "-m",
+            "g:0:100000:65536",
+            "--",
+            "id"
+        ]
+    );
+}
