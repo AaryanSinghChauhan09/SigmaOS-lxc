@@ -73,9 +73,11 @@ Architecture: ${ARCH}
 Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: DEPENDS
-Description: SigmaOS unprivileged system container CLI
- LXC-style container lifecycle
+Depends: libc6
+Description: unprivileged system container CLI
+ sigmaos-lxc manages unprivileged system containers: lifecycle
+ operations, namespace and cgroup setup, and rootfs handling for
+ containerized workloads without host privileges.
 CTL
 
 mkdir -p "$OUT"
