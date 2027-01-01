@@ -8,18 +8,18 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-lxc
 - **Description:** SigmaOS unprivileged system container manager & rootfs lifecycle controller
-- **Implementation:** Rust — 3 source file(s), ~499 LOC
+- **Implementation:** Rust — 3 source file(s), ~600 LOC + 2 shell script(s), ~183 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: scaffold SigmaOS-lxc component (2026-12-25)
-- **Working tree:** 12 uncommitted change(s)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
+- **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-lxc.git
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
-- **Interconnect:** **MISSING** `tools-sigmaos.sh`
+- **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** lxc, lxc-create, lxc-start, lxc-stop, unprivileged-containers
 - **Depends on:** SigmaOS-bubblewrap, SigmaOS-cgroups
 
