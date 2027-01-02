@@ -1,6 +1,6 @@
 ## SigmaOS-lxc
 
-- [Home](Home.md) — SigmaOS-lxc Wiki
+- [Home](Home.md)
 - [LXC_Wiki](LXC_Wiki.md) — SigmaOS-lxc Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-lxc — Regression Matrix
 - [SIGMAOS-LXC_Wiki](SIGMAOS-LXC_Wiki.md) — SigmaOS-SigmaOS-lxc Component Wiki
